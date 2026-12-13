@@ -3,6 +3,7 @@
 # Требуется: Python 3.10+, aiogram v3
 # Установка: pip install aiogram
 
+import os
 import asyncio
 import random
 import time
@@ -489,7 +490,6 @@ async def handle_all(message: types.Message):
 #  ЗАПУСК (WEBHOOK для Render)
 # ============================================================
 
-import os
 import logging
 import sys
 
@@ -542,3 +542,4 @@ def main():
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+    main()
