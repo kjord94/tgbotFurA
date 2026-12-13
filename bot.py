@@ -500,9 +500,8 @@ WEBHOOK_PATH = "/webhook"
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "my-secret-token")
 
 
-async def on_startup(bot: Bot) -> None:
+async def on_startup(app: web.Application) -> None:      # ← ЗАМЕНИТЬ ТОЛЬКО ЭТУ ФУНКЦИЮ
     global BOT_ID, BOT_USERNAME
-
     me = await bot.me()
     BOT_ID = me.id
     BOT_USERNAME = me.username or ""
@@ -510,10 +509,7 @@ async def on_startup(bot: Bot) -> None:
 
     base_url = os.environ.get("RENDER_EXTERNAL_URL")
     if not base_url:
-        raise RuntimeError(
-            "Переменная окружения RENDER_EXTERNAL_URL не установлена. "
-            "На Render она задаётся автоматически, локально — задай вручную."
-        )
+        raise RuntimeError("Переменная окружения RENDER_EXTERNAL_URL не установлена.")
 
     await bot.set_webhook(
         f"{base_url}{WEBHOOK_PATH}",
@@ -522,24 +518,21 @@ async def on_startup(bot: Bot) -> None:
     print(f"✅ Вебхук установлен: {base_url}{WEBHOOK_PATH}")
 
 
-def main():
+def main():                                              # ← ОСТАВИТЬ КАК БЫЛО
     app = web.Application()
-
     webhook_requests_handler = SimpleRequestHandler(
         dispatcher=dp,
         bot=bot,
         secret_token=WEBHOOK_SECRET,
     )
     webhook_requests_handler.register(app, path=WEBHOOK_PATH)
-
     app.on_startup.append(on_startup)
     setup_application(app, dp, bot=bot)
-
     port = int(os.environ.get("PORT", 8080))
     print(f"Запуск веб-сервера на 0.0.0.0:{port}")
     web.run_app(app, host="0.0.0.0", port=port)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":                               # ← ОСТАВИТЬ КАК БЫЛО
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
     main()
